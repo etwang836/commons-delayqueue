@@ -2,6 +2,7 @@
 ## commons-delayqueue项目说明
 > commons-delayqueue是一个延时队列组件，各服务引入即可开箱即用
 
+![Alt text](延时队列架构.png)
 ### 引入依赖
 * 项目pom.xml文件引入
 ```properties
