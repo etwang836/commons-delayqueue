@@ -1,37 +1,100 @@
-# commons-delayqueue
 
-#### 介绍
-基于redis实现的分布式延时队列
+## commons-delayqueue项目说明
+> commons-delayqueue是一个延时队列组件，各服务引入即可开箱即用
 
-#### 软件架构
-软件架构说明
+### 引入依赖
+* 项目pom.xml文件引入
+```properties
+<dependency>
+    <groupId>com.cti.common</groupId>
+    <artifactId>commons-delayqueue</artifactId>
+    <version>${latest.version}</version>
+</dependency>
+```
+### 启用延时队列
+* 项目启动入口使用@EnableDelayQueue注解
+```java
+@EnableDelayQueue
+public class Application {
 
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
 
-#### 安装教程
+}
+```
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+### 发送延时消息
+```java
+@Autowired
+DelayQueue delayQueue;
 
-#### 使用说明
+Resource resource = new Resource("123","测试资源", ResourceType.ROBOT);
+//将Resource资源对象发送到test_topic队列，延时5秒执行。
+DelayMessage delayMessage = new DelayMessage<Resource>("test_topic",resource,5);
+delayQueue.push(delayMessage);
+```
+**<font color=red>注意：Resource类需要实现可序列化接口 <br>
+public class Resource implements Serializable {}</font>**
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+### 消费延时消息
 
-#### 参与贡献
+```java
+@Component
+public class TestCustomer {
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+    @DelayQueueListener("test_topic")
+    public boolean testTopic(DelayMessage<Resource> message) {
+        System.out.println(message);
+        return true;
+    }
 
+    @DelayQueueListener("test_topic1")
+    public boolean testTopic1(DelayMessage<String> message) {
+        System.out.println(message);
+        return true;
+    }
+ 
+    @DelayQueueListener("test_topic2")
+    public boolean testTopic2(DelayMessage<Integer> message) {
+        System.out.println(message);
+        return true;
+    }
+    
+}
+```
+### 日志查看
+* 在本项目mongodb库上查看发送，接收日志
+```mongodb
+delaySendMessageLog 发送日志
+delayConsumerMessageLog 消费日志
+```
+### xxljob配置
+```yaml
+需要在xxljob上配置定时任务
 
-#### 特技
-
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+任务描述	        调度类型	    运行模式
+扫描延时任务桶任务	FIX_RATE：1	BEAN：delayBucketHandler (JobHandler)
+扫描延时队列任务	FIX_RATE：1	BEAN：delayQueueHandler (JobHandler)
+```
+### 项目目录结构
+```
+└── src
+    └── main
+        ├── java
+        │   └── com
+        │       └── cti
+        │           └── commons
+        │               └── delayqueue
+        │                   ├── binding
+        │                   ├── config
+        │                   ├── core
+        │                   │   └── mode
+        │                   ├── handler
+        │                   ├── listener
+        │                   └── repository
+        │                       ├── constant
+        │                       └── impl
+        └── resources
+            └── META-INF
+```
