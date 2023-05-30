@@ -2,6 +2,15 @@
 ## commons-delayqueue项目说明
 > commons-delayqueue是一个延时队列组件，各服务引入即可开箱即用
 
+![Alt text](延时队列架构.png)
+
+### 说明：
+延迟队列由4个部分组成：<br />
+1. 这里是列表文本JobPool用来存放所有Job的元信息。<br />
+2. 这里是列表文本DelayBucket是一组以时间为维度的有序队列，用来存放所有需要延迟的Job。<br />
+3. Timer(xxljob实现)负责实时扫描各个Bucket，并将已到时的Job放入到对应的Ready Queue。<br />
+4. ReadyQueue存放已经到执行时间的Job，以供消费程序消费。
+
 ### 引入依赖
 * 项目pom.xml文件引入
 ```properties
