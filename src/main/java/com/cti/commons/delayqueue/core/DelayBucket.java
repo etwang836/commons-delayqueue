@@ -53,7 +53,21 @@ public class DelayBucket {
      */
     public void deleteFormBucket(String key, ScoredSortedItem scoredSortedItem) {
         RScoredSortedSet<ScoredSortedItem> scoredSortedSet = redissonClient.getScoredSortedSet(key);
-        scoredSortedSet.remove(scoredSortedItem);
+        boolean remove = scoredSortedSet.remove(scoredSortedItem);
+        //如果任务到期没有删除成功，则移除头部任务数据(兜底)
+        if (!remove) {
+            deleteFormHead(key);
+        }
+    }
+
+    /**
+     * 从延迟任务桶中删除第一个 任务
+     *
+     * @param key
+     */
+    public void deleteFormHead(String key) {
+        RScoredSortedSet<ScoredSortedItem> scoredSortedSet = redissonClient.getScoredSortedSet(key);
+        scoredSortedSet.removeRangeByRank(0, 0);
     }
 
 }

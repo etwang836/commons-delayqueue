@@ -108,9 +108,9 @@
     <orderEntry type="library" name="Maven: org.springframework:spring-jcl:5.3.22" level="project" />
     <orderEntry type="library" name="Maven: org.springframework:spring-expression:5.3.22" level="project" />
     <orderEntry type="library" name="Maven: cn.hutool:hutool-all:5.8.4" level="project" />
-    <orderEntry type="library" scope="PROVIDED" name="Maven: com.alibaba:fastjson:2.0.9" level="project" />
-    <orderEntry type="library" scope="PROVIDED" name="Maven: com.alibaba.fastjson2:fastjson2-extension:2.0.9" level="project" />
-    <orderEntry type="library" scope="PROVIDED" name="Maven: com.alibaba.fastjson2:fastjson2:2.0.9" level="project" />
+    <orderEntry type="library" name="Maven: com.alibaba:fastjson:2.0.9" level="project" />
+    <orderEntry type="library" name="Maven: com.alibaba.fastjson2:fastjson2-extension:2.0.9" level="project" />
+    <orderEntry type="library" name="Maven: com.alibaba.fastjson2:fastjson2:2.0.9" level="project" />
     <orderEntry type="library" scope="PROVIDED" name="Maven: org.springframework:spring-web:5.3.22" level="project" />
     <orderEntry type="library" scope="PROVIDED" name="Maven: org.springframework.boot:spring-boot-starter-data-mongodb:2.7.2" level="project" />
     <orderEntry type="library" name="Maven: org.springframework.boot:spring-boot-starter:2.7.2" level="project" />

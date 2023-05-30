@@ -25,9 +25,9 @@ public class DelayCustomerLoader {
 
     @XxlJob("delayQueueHandler")
     public void run() {
-        //customerPoolTaskExecutor.execute(() -> {
-        delayQueueHandler.execute();
-        //});
+        customerPoolTaskExecutor.execute(() -> {
+            delayQueueHandler.execute();
+        });
     }
 
 }

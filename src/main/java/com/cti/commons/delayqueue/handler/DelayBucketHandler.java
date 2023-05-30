@@ -7,11 +7,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import com.alibaba.fastjson2.JSON;
 import com.cti.commons.delayqueue.core.DelayBucket;
 import com.cti.commons.delayqueue.core.DelayQueueJobPool;
 import com.cti.commons.delayqueue.core.ReadyQueue;
-import com.cti.commons.delayqueue.core.mode.DelayMessage;
 import com.cti.commons.delayqueue.core.mode.ScoredSortedItem;
 
 /**
@@ -45,26 +43,12 @@ public class DelayBucketHandler {
             if (item.getDelayTime() > System.currentTimeMillis()) {
                 return;
             }
-            //兼容老版本 （老数据没有后去掉）
-            if (item.getTopic() == null) {
-                DelayMessage delayMessage = delayQueueJobPool.getDelayQueueJob(item.getDelayQueueJobId());
-                //延迟任务元数据不存在
-                if (delayMessage == null) {
-                    logger.info("延迟任务元数据不存在，delayBucket桶key [{}] , 内容 [{}]", delayBucketKey,
-                        JSON.toJSONString(item));
-                    return;
-                }
-                readyQueue.pushToReadyQueue(delayMessage.getTopic(), delayMessage.getId());
-                delayBucket.deleteFormBucket(delayBucketKey, item);
-                logger.info("=================延时队列任务 [{}] 时间到，消息[{}]推送至待处理队列（老数据）=======================",
-                    delayMessage.getTopic(), delayMessage.getId());
-            } else {
-                readyQueue.pushToReadyQueue(item.getTopic(), item.getDelayQueueJobId());
-                delayBucket.deleteFormBucket(delayBucketKey, item);
-                logger.info("=================延时队列任务 [{}] 时间到，消息[{}]推送至待处理队列（新数据）=======================",
-                    item.getTopic(), item.getDelayQueueJobId());
-            }
-
+            logger.info("扫描延时桶key [{}],任务id [{}],topic[{}],时间[{}]",
+                delayBucketKey, item.getDelayQueueJobId(), item.getTopic(), item.getDelayTime());
+            readyQueue.pushToReadyQueue(item.getTopic(), item.getDelayQueueJobId());
+            delayBucket.deleteFormBucket(delayBucketKey, item);
+            logger.info("=================延时队列任务 [{},{}] 时间到，消息[{}]推送至待处理队列（新数据）=======================",
+                delayBucketKey, item.getTopic(), item.getDelayQueueJobId());
         } catch (Exception e) {
             logger.error("扫描delayBucket出错：", e);
         }

@@ -58,10 +58,12 @@ public class DelayQueue {
             delayQueueJobPool.addDelayQueueJob(delayMessage);
             ScoredSortedItem item = new ScoredSortedItem(delayMessage.getId(),
                 delayMessage.getDelayTime(), delayMessage.getTopic());
-            delayBucket.addToBucket(getDelayBucketKey(delayMessage.getId()), item);
+            String delayBucketKey = getDelayBucketKey(delayMessage.getId());
+            delayBucket.addToBucket(delayBucketKey, item);
             log.success();
             repository.save(log);
-            logger.info("DelayQueue Push 发送信息：{}", JSON.toJSONString(delayMessage));
+            logger.info("DelayQueue Push 发送信息：{},桶信息:{},{}",
+                JSON.toJSONString(delayMessage),delayBucketKey,JSON.toJSONString(item));
         } catch (Exception e) {
             logger.error("DelayQueue Push 消息发送失败！", e);
             log.fail();
