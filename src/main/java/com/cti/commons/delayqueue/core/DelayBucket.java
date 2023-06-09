@@ -54,10 +54,6 @@ public class DelayBucket {
     public void deleteFormBucket(String key, ScoredSortedItem scoredSortedItem) {
         RScoredSortedSet<ScoredSortedItem> scoredSortedSet = redissonClient.getScoredSortedSet(key);
         boolean remove = scoredSortedSet.remove(scoredSortedItem);
-        //如果任务到期没有删除成功，则移除头部任务数据(兜底)
-        if (!remove) {
-            deleteFormHead(key);
-        }
     }
 
     /**
